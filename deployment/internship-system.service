@@ -1,0 +1,60 @@
+# =============================================
+# 高校实习管理系统 Systemd 服务配置文件
+# 安装位置: /etc/systemd/system/internship-system.service
+# =============================================
+
+[Unit]
+Description=College Internship Management System Backend Service
+Documentation=https://github.com/your-org/college-internship-system
+After=syslog.target network.target mysql.service redis.service
+Wants=mysql.service redis.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+
+# 工作目录
+WorkingDirectory=/opt/internship-system
+
+# 启动命令
+ExecStart=/usr/bin/java \
+  -jar \
+  -Xms2g \
+  -Xmx4g \
+  -XX:+UseG1GC \
+  -XX:MaxGCPauseMillis=200 \
+  -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath=/opt/internship-system/logs/heap_dump.hprof \
+  -Dspring.profiles.active=prod \
+  -Dspring.config.location=/opt/internship-system/config/application-prod.yml \
+  -Dfile.encoding=UTF-8 \
+  -Duser.timezone=Asia/Shanghai \
+  /opt/internship-system/app.jar
+
+# 停止命令
+ExecStop=/bin/kill -15 $MAINPID
+
+# 重启策略
+Restart=on-failure
+RestartSec=10
+StartLimitInterval=300
+StartLimitBurst=5
+
+# 成功退出状态码
+SuccessExitStatus=0 143
+
+# 日志配置
+StandardOutput=append:/opt/internship-system/logs/application.log
+StandardError=append:/opt/internship-system/logs/error.log
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# 安全配置
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

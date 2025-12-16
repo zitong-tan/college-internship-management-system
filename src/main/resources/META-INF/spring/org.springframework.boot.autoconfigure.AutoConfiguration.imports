@@ -1,0 +1,2 @@
+# Exclude Hutool SpringUtil auto-configuration to prevent bean registration issues
+# This file explicitly controls which auto-configurations are loaded
